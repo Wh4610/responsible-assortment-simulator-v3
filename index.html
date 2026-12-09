@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Responsible Assortment Decision Simulator</title>
+<style>
+:root{color-scheme:light;--ink:#172033;--muted:#626b7b;--light:#747d8f;--blue:#3643ba;--tint:#eef0fc;--bg:#f6f7f9;--line:#e2e5eb;--white:#fff;--amber:#b59965;--warm:#faf5e9;--rail:203px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.48 "Segoe UI",system-ui,sans-serif}input,select,textarea,button{font:inherit;color:inherit}button,summary,select{cursor:pointer}a{color:var(--blue)}:focus-visible{outline:2px solid var(--blue);outline-offset:2px}#view:focus{outline:none}h1,h2,h3,p{margin:0}h1{font-size:29px;line-height:1.18;letter-spacing:-.034em;font-weight:690}h2{font-size:17px;line-height:1.25;letter-spacing:-.018em}h3{font-size:14px;line-height:1.3}p+p{margin-top:7px}ul{margin:5px 0 0;padding-left:20px}small,.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}.wrap{overflow-wrap:anywhere}.skip{position:fixed;top:-100px;left:10px;z-index:8;padding:8px;background:white}.skip:focus{top:8px}
+.rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);border-right:1px solid var(--line);background:#f5f6f8;display:flex;flex-direction:column;padding:15px 12px;overflow:auto}.brand{display:flex;align-items:center;gap:9px;padding:1px 5px 20px;font-weight:730;line-height:1.24}.brand svg{flex:0 0 28px;width:28px;height:28px;background:var(--tint);border:1px solid #d9dff5;border-radius:6px;padding:4px;color:var(--blue)}.rail nav{display:grid;gap:3px}.rail button{border:0;background:none;text-align:left;border-radius:6px;display:flex;align-items:center;gap:8px;min-height:36px;padding:6px 9px;font-weight:560;color:#465065}.rail button:hover{background:#eceef3}.rail button[aria-current=page]{background:var(--tint);color:#2e399a;font-weight:680}.rail button svg{width:16px;height:16px;flex:none}.rail-bottom{margin-top:auto;padding-top:10px;border-top:1px solid var(--line)}
+.shell{margin-left:var(--rail)}.top{display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;min-height:55px;border-bottom:1px solid var(--line);padding:8px 24px;background:white}.top-left,.top-right{display:flex;align-items:center;gap:8px 13px;flex-wrap:wrap}.top label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}.top input{width:169px}.top details{position:relative}.top details summary{list-style:none}.menu{position:absolute;right:0;z-index:3;top:calc(100% + 4px);background:white;border:1px solid var(--line);border-radius:7px;padding:6px;display:grid;gap:3px;min-width:194px}.menu button{text-align:left;justify-content:flex-start}.top-basis{color:var(--muted);font-size:11px}.badge{display:inline-block;background:#f0f1f4;color:#424d62;padding:2px 7px;border-radius:4px;font-size:12px;font-weight:600}.badge.warm{background:var(--warm);color:#674d24}.badge.blue{background:var(--tint);color:#29368e}
+main{max-width:1640px;margin:auto;padding:19px 24px 34px}.head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px 15px;margin-bottom:15px;flex-wrap:wrap}.head p{color:var(--muted);margin-top:4px}.sheet{min-width:0;background:white;border:1px solid var(--line);border-radius:7px;padding:15px;margin:0 0 12px}.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:11px}.split{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:12px;align-items:start}.strategy-grid{grid-template-columns:minmax(264px,.34fr) minmax(0,1fr)}.decision-grid{grid-template-columns:minmax(0,1fr) minmax(345px,.82fr)}.stack>*:last-child{margin-bottom:0}
+.btn{background:white;border:1px solid #d8dce5;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;padding:5px 10px;font-size:13px;font-weight:630}.btn:hover{background:#f4f5f8}.primary{background:var(--blue);border-color:var(--blue);color:white}.primary:hover{background:#28359d}.text{background:transparent;border-color:transparent;color:var(--blue);padding-left:4px;padding-right:4px}.btn:disabled{opacity:.47;cursor:not-allowed}.buttons{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.notice,.warning{border-left:3px solid var(--blue);background:var(--tint);padding:7px 10px;margin-bottom:10px;border-radius:3px}.warning{border-color:var(--amber);background:var(--warm);color:#5e4929}.notice:empty,.warning:empty,.error:empty{display:none}.notice{font-size:13px}.warning p:first-child{margin:0}
+input:not([type=range]):not([type=checkbox]),select,textarea{width:100%;min-width:0;border:1px solid #d5dbe5;border-radius:5px;background:white;padding:6px 8px;min-height:33px}textarea{resize:vertical;min-height:63px}input[type=range]{width:100%;accent-color:var(--blue);margin:4px 0 0;min-height:22px}input[type=checkbox]{accent-color:var(--blue)}input[type=number]{font-variant-numeric:tabular-nums}label.field{display:flex;min-width:0;flex-direction:column;gap:3px;font-size:13px;font-weight:600}.field input,.field textarea,.field select{font-weight:430}.field input[aria-invalid=true]{border-color:var(--amber);background:var(--warm)}.error{font-size:12px;color:#6a4c1a}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px;margin:8px 0}.field+.field.stacked{margin-top:9px}fieldset{border:0;padding:0;margin:0;min-width:0}.top input:not([type=range]){width:176px;min-height:29px;padding:3px 7px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:12px 0 10px;background:#f8f9fb;border-radius:5px}.kpi{min-width:0;padding:7px 8px;border-right:1px solid var(--line)}.kpi:last-child{border:0}.kpi b{display:block;font-size:clamp(22px,2.2vw,31px);line-height:1.17;letter-spacing:-.045em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.kpi span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.kpi.risk b{color:#745823}.barrow{display:grid;grid-template-columns:minmax(103px,1fr) minmax(36px,2.45fr) minmax(65px,.7fr);align-items:center;gap:7px;margin:8px 0;font-size:12px}.barrow b{text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.bartrack{display:flex;height:10px;border-radius:2px;overflow:hidden;background:#ebedf2}.bartrack i{height:100%;background:var(--blue)}.bartrack .amber{background:#c4a872}.bartrack .secondary{background:#858faf}.legend{display:flex;align-items:center;gap:5px 12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:5px 0}.legend i{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:2px}.rule{border-top:1px solid var(--line);margin-top:12px;padding-top:11px}.copy-row{display:flex;justify-content:space-between;align-items:center;gap:5px 10px;flex-wrap:wrap}.gap-number{font-weight:700;font-size:21px;letter-spacing:-.03em;margin-left:5px}.plain-list{padding-left:18px}.plain-list li{margin:4px 0}
+.table-wrap{width:100%;overflow:auto}.data{width:100%;border-collapse:collapse;text-align:left;font-size:13px;font-variant-numeric:tabular-nums}.data th,.data td{text-align:left;border-bottom:1px solid var(--line);padding:6px 7px;vertical-align:top}.data thead th{color:#4d596d;background:#f7f8fb;font-size:12px;font-weight:630}.data tbody th{font-weight:650}.data .num{text-align:right;white-space:nowrap}.data td small,.data th small{display:block}.data input{min-width:75px!important}.forecast-table th:first-child{min-width:138px}.matrix th:first-child{width:36%}.matrix small{font-size:11px;color:var(--muted);font-weight:450}.matrix .negative{color:#694e23}.matrix-foot{margin:6px 0 0;font-size:12px;color:var(--muted)}
+details.fold{border-top:1px solid var(--line);padding:8px 0 0;margin-top:8px}details.fold>summary{font-weight:650;font-size:13px;color:#364059}details.fold[open]>summary{margin-bottom:8px}.fold .fields{margin-bottom:3px}.check{display:flex;align-items:center;gap:5px;font-size:13px;margin-top:8px}.segmented{display:flex;gap:5px;flex-wrap:wrap}.segmented .btn[aria-pressed=true]{border-color:#aab2ea;color:#263396;background:var(--tint)}.plot{position:relative;min-width:0}.plot svg{display:block;width:100%;height:auto;max-height:253px}.plot svg text{font-family:"Segoe UI",system-ui,sans-serif}.plot g[tabindex]{cursor:pointer}.chart-key{margin-top:4px}.chart-key button{background:none;border:0;font-size:11px;padding:1px 2px;color:var(--muted);text-align:left}.chart-key button:hover{text-decoration:underline}.point-detail{font-size:12px;min-height:20px;color:var(--ink);margin-top:5px}.plot-empty{padding:20px;background:#f7f8fb;color:var(--muted);text-align:center}
+.impact-list>div+div{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.impact-list p{margin-top:4px;color:var(--muted)}.feasibility{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}.feasibility b{font-size:20px;display:block;font-variant-numeric:tabular-nums}.review-line{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px}.review-line b{font-variant-numeric:tabular-nums}.review-line span{color:var(--muted);font-size:12px}.records-head{display:flex;justify-content:space-between;gap:7px 12px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.records-head .field{max-width:100%}.records-head select{max-width:420px}.tabs{display:flex;gap:14px;border-bottom:1px solid var(--line);margin:7px 0 12px}.tab{padding:6px 1px;border:0;border-bottom:2px solid transparent;background:none;font-weight:600;color:var(--muted)}.tab[aria-selected=true]{border-color:var(--blue);color:#293599}.empty{padding:22px 17px}.empty p{margin:6px 0 12px;color:var(--muted)}.long{white-space:pre-wrap;overflow-wrap:anywhere}.record-copy h3{margin:12px 0 4px}.metadata{margin:0}.metadata div{display:grid;grid-template-columns:minmax(85px,1fr) minmax(0,1.3fr);gap:8px;border-bottom:1px solid var(--line);padding:6px 0}.metadata dt{color:var(--muted)}.metadata dd{margin:0;overflow-wrap:anywhere}.docs{display:grid;grid-template-columns:minmax(142px,190px) minmax(0,1fr);gap:22px}.docnav{position:sticky;top:10px;align-self:start;display:grid;gap:7px}.docnav a{font-size:13px;text-decoration:none;color:#394666}.docnav a:hover{text-decoration:underline}.docbody{min-width:0}.docbody section{margin:0 0 21px;scroll-margin-top:10px}.docbody h2{margin-bottom:7px}.docbody p{margin:6px 0}.docbody h3{margin:12px 0 5px}.print-only{display:none}
+@media(max-width:1190px){:root{--rail:175px}.top,main{padding-left:16px;padding-right:16px}.sheet{padding:12px}}@media(max-width:980px){:root{--rail:141px}.rail{padding:12px 7px}.brand{font-size:12px}.split:not(.strategy-grid){grid-template-columns:1fr}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.decision-grid{grid-template-columns:1fr}.strategy-grid{grid-template-columns:minmax(218px,.45fr) minmax(0,1fr)}}@media(max-width:830px){.rail{position:static;width:auto;padding:7px 10px}.brand{padding:0 0 6px;font-size:13px}.rail .nav-main{grid-template-columns:repeat(5,minmax(0,1fr))}.rail button{font-size:12px;gap:4px;padding:4px 5px;min-height:30px}.rail button svg{width:13px;height:13px}.rail-bottom{margin-top:4px;padding-top:3px}.shell{margin:0}.top{min-height:0;padding:7px 10px;gap:5px}.top-basis{display:block}.top input:not([type=range]){width:145px}main{padding:13px 10px 24px}.strategy-grid{grid-template-columns:1fr}.docnav{position:static}}@media(max-width:515px){h1{font-size:25px}.sheet{padding:10px}.docs{grid-template-columns:minmax(0,1fr);gap:9px}.docnav{display:flex;flex-wrap:wrap;gap:5px 9px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{border-bottom:1px solid var(--line)}.matrix thead th{font-size:10px}.matrix th,.matrix td{padding:4px 3px;font-size:11px}.matrix .num{white-space:normal;overflow-wrap:anywhere}.matrix th:first-child{width:34%}.matrix td small,.matrix th small{font-size:10px}.rail button svg{display:none}.feasibility b{font-size:16px}}
+</style></head><body>
+<a class="skip" href="#view">Skip to content</a>
+<aside class="rail"><div class="brand"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M3 14h14M4 11l4-4 3 3 5-6"/></svg><span>Responsible<br>Assortment</span></div><nav id="nav" class="nav-main" aria-label="Workspace"></nav><nav class="rail-bottom" id="doc-nav" aria-label="Documentation"></nav></aside>
+<div class="shell"><header class="top"><div class="top-left"><label>Analysis name <input id="analysis-name" maxlength="100" placeholder="Optional"></label><span id="input-status" class="badge"></span></div><div class="top-right"><span class="top-basis">Scenario-based analysis · Context-specific validation required</span><details id="tools"><summary class="btn">Workspace options</summary><div class="menu"><button class="btn" data-act="reset-analysis">Reset current analysis</button><button class="btn" data-act="export-json">Export workspace JSON</button><button class="btn" data-act="import-json">Import workspace JSON</button><button class="btn" data-act="clear-history">Clear decision history</button></div></details></div></header>
+<main><div id="storage-note" class="warning" role="status"></div><div id="notice" class="notice" role="status"></div><div id="view" tabindex="-1"></div></main></div>
+<input id="import-file" type="file" accept=".json,application/json" hidden>
+<script>
+'use strict';
+
+const strategyNames = ['Discontinue','Full supply','Pre-order pilot','Flexible batch','Selected channel'];
+const $ = id => document.getElementById(id);
+const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = value => value === null ? 'N/A' : new Intl.NumberFormat('en-GB',{maximumFractionDigits:1}).format(value).replace(/^-/,'−');
+const pct = value => value===null?'N/A':num(value)+'%';
+const signedPct = value => value===null?'N/A':(value>0?'+':'')+pct(value);
+const currencyDigits = new Intl.NumberFormat('en-GB',{maximumFractionDigits:2});
+const money = value => value===null?'N/A':(value<0?'−':'')+'¥'+currencyDigits.format(Math.abs(value));
+const roundMoney = n => Math.round((n + Number.EPSILON)*100)/100;
+const ratio = (n,d) => d===0?null:n/d*100;
+function demandModel({demand,supply}) {
+  const sales=Math.min(demand,supply);
+  return {sales,unmet:Math.max(0,demand-supply),capture:ratio(sales,demand)};
+}
+function forecastModel(rows) {
+  const segments=rows.map(row=>{
+    const error=row.forecast-row.reference;
+    return {...row,error,wape:ratio(Math.abs(error),row.reference),bias:ratio(error,row.reference)};
+  });
+  return {segments,aggregate:ratio(segments.reduce((total,row)=>total+Math.abs(row.error),0),segments.reduce((total,row)=>total+row.reference,0)),
+    gap:segments.some(row=>row.wape===null)?null:Math.abs(segments[0].wape-segments[1].wape)};
+}
+function strategyModel(state) {
+  const {demand,price,residual,conversion}=state.financial;
+  return strategyNames.map((name,index)=>{
+    const settings=index===0?{production:0,cost:0,fixed:state.financial.exitCost??0,moq:0,reach:100}:state.strategies[index-1];
+    const reachable=Math.floor(demand*Math.round(settings.reach*100)/10000);
+    const orders=index===2?Math.floor(reachable*Math.round(conversion*100)/10000):null;
+    const belowMOQ=index!==0&&index!==2&&settings.production<settings.moq;
+    const threshold=index===2&&(orders<settings.moq||settings.production<settings.moq);
+    const status=belowMOQ?'Infeasible under current MOQ':threshold?'Launch threshold not met':index===2?'Launch threshold met':'Feasible in scenario';
+    const base={name,settings,reachable,orders,status,infeasible:belowMOQ,threshold};
+    if(belowMOQ) return {...base,production:null,sales:null,unsold:null,revenue:null,productionCost:null,fixed:null,recovery:null,contribution:null,served:null,unserved:null};
+    const production=index===2?(threshold?0:Math.min(orders,settings.production)):settings.production;
+    const sales=index===2?production:Math.min(production,reachable);
+    const unsold=production-sales;
+    const revenue=roundMoney(sales*price), recovery=roundMoney(unsold*residual), productionCost=roundMoney(production*settings.cost);
+    return {...base,production,sales,unsold,revenue,productionCost,fixed:settings.fixed,recovery,
+      contribution:roundMoney(revenue+recovery-productionCost-settings.fixed),served:ratio(sales,demand),unserved:demand-sales};
+  });
+}
+const modelVersion='3.0';
+const pageNames=['Demand','Impact','Strategies','Decision','Records','Methodology'];
+const titles=['Demand Diagnostics','Stakeholder Impact','Strategy Simulator','Decision Review','Decision Record','Methodology'];
+const descriptions=['Analyse supply-constrained demand and forecast performance.','Assess the potential consequences of an assortment decision.','Compare financial contribution, consumer access and inventory exposure.','Review available evidence and record your management decision.','','Model documentation, calculations and limitations.'];
+const actionNames=['Discontinue','Retain','Adapt supply'];
+const decisions=['Retain current supply','Adapt supply / initiate pilot','Discontinue','Defer pending further evidence'];
+const guidance=['Define demand and inventory monitoring criteria.','Specify pilot launch criteria, success measures and review timing.','Plan consumer communication, suitable alternatives and conditions for reconsideration.','Identify missing evidence and how it will be obtained.'];
+const sourceTypes=['Illustrative validation data','Scenario assumption','User-provided data (unverified)','Supply-constrained historical sales'];
+const impactChoices={
+  needs:['Not assessed','General preferences','Specific functional requirements','Essential or accessibility-related needs'],
+  alternatives:['Not assessed','Readily available','Limited availability','No suitable alternatives identified'],
+  affordability:['Not assessed','Comparable pricing','Higher consumer cost','Not applicable'],
+  evidence:['Not assessed','Limited or unverified evidence','Supporting evidence available']
+};
+const decisionFields=()=>({choice:-1,adapt:'',rationale:'',followup:'',owner:'',date:''});
+function modelInputs(){
+  return {censored:{demand:90,supply:40},forecast:{rows:[{name:'Mainstream segment',reference:900,forecast:855},{name:'Niche functional segment',reference:100,forecast:65}],type:0,source:''},
+    impact:{action:-1,needs:0,alternatives:0,affordability:0,evidence:0,notes:''},
+    financial:{demand:90,price:500,residual:100,conversion:67,exitCost:0},
+    strategies:[{production:120,cost:250,fixed:1000,moq:100,reach:100},{production:60,cost:300,fixed:1500,moq:50,reach:100},{production:90,cost:290,fixed:2000,moq:30,reach:100},{production:70,cost:280,fixed:1800,moq:50,reach:80}],additional:false};
+}
+function initial(){
+  const token=globalThis.crypto?.randomUUID?.()??(Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+  return {schema:3,id:'RA-'+token.toUpperCase(),name:'',...modelInputs(),decision:decisionFields(),history:[]};
+}
+const defaults=modelInputs();
+const key='responsible-assortment-v3';
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const clone=object=>JSON.parse(JSON.stringify(object));
+const get=(o,path)=>path.split('.').reduce((v,k)=>v[k],o);
+function set(o,path,value){
+  const parts=path.split('.'),leaf=parts.pop();
+  parts.reduce((v,k)=>v[k],o)[leaf]=value;
+}
+const countRule=[0,1000000,1], amountRule=[0,1000000,.01], percentRule=[0,100,.01];
+const rules={'censored.demand':countRule,'censored.supply':countRule,'forecast.*.reference':countRule,'forecast.*.forecast':countRule,
+  'financial.demand':countRule,'financial.price':amountRule,'financial.residual':amountRule,'financial.conversion':percentRule,'financial.exitCost':amountRule,
+  'strategies.*.production':countRule,'strategies.*.cost':amountRule,'strategies.*.fixed':amountRule,'strategies.*.moq':countRule,'strategies.*.reach':percentRule,
+  'forecast.type':[0,3,1],'impact.action':[-1,2,1],'impact.needs':[0,3,1],'impact.alternatives':[0,3,1],'impact.affordability':[0,3,1],'impact.evidence':[0,2,1],'decision.choice':[-1,3,1]};
+function ruleOf(path){return rules[path.replace(/\.rows\.\d+\./,'.*.').replace(/\.\d+\./,'.*.')];}
+function validNumber(value,[min,max,step]){
+  if(typeof value!=='number'||!Number.isFinite(value)||value<min||value>max)return false;
+  return step===1?Number.isInteger(value):Math.abs(value*100-Math.round(value*100))<.00001;
+}
+function validDate(value){
+  return typeof value==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(value)&&value.slice(0,4)!=='0000'&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
+}
+function complete(d){return d.choice>=0&&d.rationale.trim()&&d.followup.trim()&&d.owner.trim()&&validDate(d.date);}
+const basisOf=s=>Object.fromEntries(Object.keys(defaults).map(k=>[k,s[k]]));
+const activeModels=s=>strategyModel(s).slice(0,s.additional?5:3);
+const fan=(s)=>forecastModel(s.forecast.rows);
+function checkShape(value,template,path=''){
+  const fail=()=>{throw Error('Invalid or missing field: '+(path||'workspace')+'.');};
+  const rule=ruleOf(path);
+  if(rule){if(!validNumber(value,rule))fail();return value;}
+  if(Array.isArray(template)){
+    if(!Array.isArray(value)||value.length!==template.length)fail();
+    return template.map((item,i)=>checkShape(value[i],item,path+'.'+i));
+  }
+  if(typeof template==='object'){
+    if(!value||typeof value!=='object'||Array.isArray(value))fail();
+    return Object.fromEntries(Object.entries(template).map(([k,v])=>[k,checkShape(Object.hasOwn(value,k)?value[k]:undefined,v,path?path+'.'+k:k)]));
+  }
+  if(typeof value!==typeof template)fail();
+  if(typeof template==='string'){
+    const max=path==='name'||path==='decision.owner'||path==='decision.adapt'||path.endsWith('.name')?100:path==='decision.date'?10:4000;
+    if(value.length>max||path==='decision.date'&&value&&!validDate(value))fail();
+  }
+  return value;
+}
+function cleanInputs(data){
+  const prepared=checkShape(data,defaults);
+  if(prepared.impact.alternatives===3&&[1,2].includes(prepared.impact.affordability))throw Error('Alternative affordability and availability conflict.');
+  return prepared;
+}
+const idOk=id=>typeof id==='string'&&/^RA-[A-Z0-9-]{12,54}$/.test(id);
+function validate(raw){
+  if(!raw||raw.schema!==3||!idOk(raw.id)||!Array.isArray(raw.history))throw Error('A valid V3 workspace backup is required.');
+  const name=checkShape(raw.name,'','name'),decision=checkShape(raw.decision,decisionFields(),'decision');
+  const versions=new Map();
+  const history=raw.history.map(row=>{
+    if(!row||!idOk(row.id)||row.model!==modelVersion||typeof row.at!=='string'||!Number.isFinite(Date.parse(row.at))||new Date(row.at).toISOString()!==row.at)throw Error('Invalid decision record metadata.');
+    const next=(versions.get(row.id)??0)+1;
+    if(row.version!==next)throw Error('Invalid decision version sequence.');
+    versions.set(row.id,next);
+    const name=checkShape(row.name,'','name'),decision=checkShape(row.decision,decisionFields(),'decision'),basis=cleanInputs(row.basis);
+    if(!complete(decision))throw Error('A recorded decision has incomplete accountability details.');
+    const canonical=snapshot(row.id,name,decision,basis,next,row.at);
+    if(!same(canonical.results,row.results))throw Error('A recorded result does not match its saved inputs.');
+    return canonical;
+  });
+  return {schema:3,id:raw.id,name,...cleanInputs(raw),decision,history};
+}
+let state=initial(), storageNote='';
+try{const saved=localStorage.getItem(key);if(saved)state=validate(JSON.parse(saved));}
+catch{storageNote='Saved workspace could not be restored. This session remains usable.';}
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(state));storageNote='';}
+  catch{storageNote='Browser storage is unavailable or full. Changes are available in this session. Export a JSON backup to keep them.';}
+  $('storage-note').textContent=storageNote;
+}
+const latest=s=>s.history.findLast(r=>r.id===s.id);
+function statusOf(s){
+  const record=latest(s);
+  if(!record)return 'Draft';
+  if(!same(record.basis,basisOf(s)))return 'Review required';
+  return same(record.decision,s.decision)&&record.name===s.name?'Recorded':'Draft';
+}
+const choiceText=i=>decisions[i]??'Decision pending';
+const timestamp=at=>new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeStyle:'short'}).format(new Date(at));
+
+const dash=v=>v===null?'N/A':num(v);
+const labelValue=(label,value)=>'<div><span>'+label+'</span><br><b>'+value+'</b></div>';
+function warn(text){return '<p class="warning">'+text+'</p>';}
+function note(text){return '<p class="small muted">'+text+'</p>';}
+function button(a,label,kind='',extra=''){return '<button type="button" class="btn '+kind+'" data-act="'+a+'" '+extra+'>'+label+'</button>';}
+function sheet(title,body,extra=''){return '<section class="sheet"><div class="sheet-head"><h2>'+title+'</h2>'+extra+'</div>'+body+'</section>';}
+function head(i,extra=''){return '<header class="head"><div><h1>'+titles[i]+'</h1>'+(descriptions[i]?'<p>'+descriptions[i]+'</p>':'')+'</div>'+extra+'</header>';}
+function boxLabel(title,html,stacked=false){return '<label class="field'+(stacked?' stacked':'')+'"><span>'+title+'</span>'+html+'</label>';}
+function numeric(path,label,annotate=true){
+  const [min,max,step]=ruleOf(path);
+  const input='<input type="number" data-number="'+path+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+get(state,path)+'"'+(annotate?'':' aria-label="'+label+'"')+'><span class="error" aria-live="polite"></span>';
+  return annotate?boxLabel(label,input):input;
+}
+function textField(path,label,{multiline=false,placeholder='',max=4000,stacked=false}={}){
+  const value=escapeHTML(get(state,path)),base=' data-text="'+path+'" maxlength="'+max+'" placeholder="'+escapeHTML(placeholder)+'"';
+  return boxLabel(label,multiline?'<textarea'+base+'>'+value+'</textarea>':'<input'+base+' value="'+value+'">',stacked);
+}
+function select(path,label,options,blank=false,stacked=false){
+  const value=get(state,path);
+  return boxLabel(label,'<select data-select="'+path+'">'+(blank?'<option value="-1" '+(value<0?'selected':'')+ '>'+(typeof blank==='string'?blank:'Select a decision')+'</option>':'')+
+    options.map((name,i)=>'<option value="'+i+'" '+(value===i?'selected':'')+'>'+name+'</option>').join('')+'</select>',stacked);
+}
+function table(headers,rows,cls='',numericColumns=[]){
+  const tr=(row,top)=>'<tr>'+row.map((cell,i)=>{
+    const tag=top||i===0?'th':'td';
+    return '<'+tag+(top?' scope="col"':i===0?' scope="row"':'')+(numericColumns.includes(i)?' class="num"':'')+'>'+cell+'</'+tag+'>';
+  }).join('')+'</tr>';
+  return '<div class="table-wrap"><table class="data '+cls+'"><thead>'+tr(headers,true)+'</thead><tbody>'+rows.map(r=>tr(r,false)).join('')+'</tbody></table></div>';
+}
+function chartBar(label,value,width,colour=''){
+  return '<div class="barrow"><span class="wrap">'+label+'</span><span class="bartrack" aria-hidden="true"><i class="'+colour+'" style="width:'+width+'%"></i></span><b>'+value+'</b></div>';
+}
+function decisionPill(value){return '<span class="badge '+(value==='Review required'?'warm':value==='Recorded'?'blue':'')+'">'+value+'</span>';}
+
+function demandSummary(s){
+  const d=demandModel(s.censored),f=fan(s);
+  return '<div class="review-line">'+labelValue('Simulated sales',num(d.sales)+' units')+labelValue('Hypothetical unmet demand',num(d.unmet)+' units')+
+    labelValue('Demand coverage',pct(d.capture))+labelValue('Forecast error gap',f.gap===null?'N/A':num(f.gap)+' pp')+'</div>';
+}
+function demandChart(s){
+  const {demand,supply}=s.censored,{sales,unmet,capture}=demandModel(s.censored),top=Math.max(1,demand,supply);
+  const kpis=[['Simulated sales',num(sales)],['Hypothetical unmet demand',num(unmet)],['Available supply',num(supply)],['Demand coverage',pct(capture)]];
+  return '<div class="kpis">'+kpis.map(([label,value],i)=>'<div class="kpi '+(i===1?'risk':'')+'"><b>'+value+'</b><span>'+label+'</span></div>').join('')+'</div>'+
+    '<div role="group" aria-label="Demand and supply on a common scale in units">'+chartBar('Assumed demand',num(demand)+' units',demand/top*100)+
+    chartBar('Available supply',num(supply)+' units',supply/top*100,'secondary')+
+    '<div class="barrow"><span>Demand fulfilment</span><span class="bartrack" aria-hidden="true"><i style="width:'+sales/top*100+'%"></i><i class="amber" style="width:'+unmet/top*100+'%"></i></span><b>'+num(sales)+' / '+num(demand)+'</b></div></div>'+
+    '<div class="legend"><span><i style="background:#3643ba"></i>Simulated fulfilled demand</span><span><i style="background:#c4a872"></i>Hypothetical unmet demand</span></div>';
+}
+function forecastChart(s){
+  const f=fan(s),rows=[['Overall',f.aggregate],...f.segments.map((r,i)=>[escapeHTML(s.forecast.rows[i].name.trim()||'Segment '+(i+1)),r.wape])];
+  const max=Math.max(1,...rows.map(r=>r[1]??0));
+  return '<div role="group" aria-label="Weighted absolute percentage errors on a shared scale">'+rows.map(([label,v],i)=>chartBar(label,pct(v),v===null?0:v/max*100,i===0?'secondary':'')).join('')+'</div>'+
+    '<div class="rule">Segment error gap <span class="gap-number">'+(f.gap===null?'N/A':num(f.gap)+' pp')+'</span></div><p class="small muted" id="forecast-provenance">'+sourceTypes[s.forecast.type]+'</p>'+
+    (s.forecast.type===3?warn('Supply-constrained sales may understate reference demand.'):'');
+}
+function forecastEditor(){
+  const rows=state.forecast.rows.map((r,i)=>{
+    const base='forecast.rows.'+i+'.',label='Segment '+(i+1);
+    const name='<input data-text="'+base+'name" maxlength="100" aria-label="'+label+' name" value="'+escapeHTML(r.name)+'">';
+    return [name,numeric(base+'reference',label+' reference demand',false),numeric(base+'forecast',label+' forecast',false),'<span id="bias-'+i+'"></span>'];
+  });
+  return table(['Segment','Reference demand','Forecast','Bias'],rows,'forecast-table')+
+    '<div class="fields">'+select('forecast.type','Data type',sourceTypes)+textField('forecast.source','Source or assumption note',{placeholder:'Optional source or validation note'})+'</div>';
+}
+function demandPage(){
+  const fields=['demand','supply'].map((name,i)=>'<div>'+numeric('censored.'+name,i?'Available supply (units)':'Assumed demand (units)')+
+    '<input type="range" data-slider="'+name+'" aria-label="'+(i?'Available supply':'Assumed demand')+' slider" min="0" max="'+Math.max(150,state.censored[name])+'" step="1" value="'+state.censored[name]+'"></div>').join('');
+  return head(0,button('reset-module','Reset module'))+'<div class="split">'+sheet('Demand Simulation','<div class="fields">'+fields+'</div><div id="demand-chart"></div>'+
+    '<div class="rule copy-row">'+note('Scenario simulation only. Actual underlying demand remains unknown.')+button('copy-demand','Use as future demand assumption','text')+'</div>')+
+    sheet('Forecast Performance','<div id="forecast-chart"></div><details class="fold" id="forecast-editor"><summary>Edit inputs</summary>'+forecastEditor()+'</details>')+'</div>';
+}
+const impactText=[
+  ['Reduced future production commitment, with a potential loss of sales.','Less new production. Existing inventory and substitution effects remain uncertain.'],
+  ['Continued revenue opportunity, with ongoing production and inventory costs.','Continued resource use may result in excess inventory.'],
+  ['Potentially lower initial production commitment, with additional pilot or operating costs.','Potentially lower excess production. Environmental effects depend on fulfilment and production design.']
+];
+function assess(i){
+  const gaps=[],concerns=[];
+  if(i.action<0)gaps.push('Select the action to assess.');
+  if(!i.needs)gaps.push('Identify affected consumers and what they need.');
+  if(!i.alternatives)gaps.push('Check whether suitable alternatives are available.');
+  if(i.alternatives===3)gaps.push('Confirm whether suitable alternatives exist. Affordability is unresolved until a substitute is identified.');
+  else if(!i.affordability&&i.alternatives)gaps.push('Check the affordability of identified alternatives.');
+  if(i.evidence<2)gaps.push('Obtain and verify supporting evidence about consumer impact.');
+  const specific=i.needs>=2,restricted=i.alternatives>=2;
+  if(i.action===0&&specific&&restricted)concerns.push('Potential loss of access for consumers with specific requirements.');
+  if(i.action===1)concerns.push(specific?'Check whether continued supply covers required specifications and reaches affected consumers.':'Check whether current supply reaches consumers whose needs are underserved.');
+  if(i.action===2)concerns.push(specific?'A pilot, channel restriction or delay may limit timely access for consumers with specific requirements.':'Check whether pilot capacity, order thresholds or channel restrictions reduce access.');
+  if([1,2].includes(i.alternatives)&&i.affordability===2)concerns.push('Potential increase in purchase cost for consumers who switch to identified alternatives.');
+  return {gaps,concerns,needsInvestigation:gaps.length>0||concerns.length>0};
+}
+const actionName=i=>actionNames[i]??'Not assessed';
+const list=items=>items.length?'<ul class="plain-list">'+items.map(v=>'<li>'+v+'</li>').join('')+'</ul>':'';
+const userText=(value,empty='Not provided')=>'<p class="long">'+escapeHTML(value.trim()?value:empty)+'</p>';
+function impactSummary(s,{notes=false,short=false}={}){
+  const i=s.impact,result=assess(i),unassessed=!i.needs&&!i.alternatives&&!i.affordability&&!i.evidence&&!i.notes.trim();
+  return '<p><strong>Assessed action:</strong> ' +actionName(i.action)+' · '+(unassessed?'Not assessed':impactChoices.evidence[i.evidence])+'</p>'+
+    (result.concerns.length?list(result.concerns):note('No specific access or affordability concern flagged from the entries.'))+
+    (result.gaps.length?'<p><strong>Evidence gaps</strong></p>'+list(result.gaps):note('Further verification may still be needed.'))+
+    (!short&&result.needsInvestigation?note('Further investigation required. These prompts reflect the selected inputs and rules.'):'')+
+    (notes&&i.notes.trim()?'<p><strong>Supporting notes</strong></p>'+userText(i.notes):'');
+}
+function impactPage(){
+  return head(1,button('reset-module','Reset module'))+'<div class="split"><div class="stack">'+
+    sheet('Consumer Impact Assessment',select('impact.action','Proposed action',actionNames,'Select an action')+'<div class="fields">'+select('impact.needs','Nature of consumer needs',impactChoices.needs)+
+    select('impact.alternatives','Availability of suitable alternatives',impactChoices.alternatives)+select('impact.affordability','Affordability of alternatives',impactChoices.affordability)+
+    select('impact.evidence','Supporting evidence',impactChoices.evidence)+'</div>'+
+    textField('impact.notes','Supporting notes',{multiline:true,placeholder:'Affected groups, source, observations or limitations'}))+
+    sheet('Demand Diagnostics',demandSummary(state)+'<p class="small muted rule">Actual demand remains unknown. Forecast evidence: '+sourceTypes[state.forecast.type]+'.</p>')+
+    '</div><div class="stack">'+sheet('Potential consequences','<div class="impact-list" id="impact-consequences"></div>')+sheet('Assessment Summary','<div id="impact-summary"></div>')+'</div></div>';
+}
+function strategyTable(results){
+  return table(['Strategy','Net contribution (CNY)','Potential demand served (%)','Unsold units'],results.map(r=>[
+    escapeHTML(r.name)+'<small>'+r.status+'</small>',money(r.contribution),pct(r.served),dash(r.unsold)
+  ]),'matrix',[1,2,3]);
+}
+function strategyFinancialDetails(results){
+  return table(['Strategy','Production','Sales','Sales revenue','Production cost','Fixed or exit cost','Residual recovery'],
+    results.map(r=>[escapeHTML(r.name),dash(r.production),dash(r.sales),money(r.revenue),money(r.productionCost),money(r.fixed),money(r.recovery)]),'',[1,2,3,4,5,6]);
+}
+function pilotResults(s,results=activeModels(s)){
+  const pilot=results[2],{moq,production}=pilot.settings;
+  const failures=[pilot.orders<moq?'Estimated orders below MOQ':'',production<moq?'Pilot capacity below MOQ':''].filter(Boolean);
+  return '<p>'+ (failures.length?'<span class="badge warm">'+failures.join(' · ')+'</span>':'<span class="badge blue">Launch threshold met</span>')+'</p>'+
+    '<div class="feasibility">'+labelValue('Estimated pre-orders',num(pilot.orders))+labelValue('Minimum order quantity',num(moq))+labelValue('Pilot capacity',num(production))+'</div>'+
+    '<p class="small muted rule">'+(failures.length?'Fixed pilot cost included: '+money(s.strategies[1].fixed)+'. ':'')+'Modelled feasibility. Confirm production conditions independently.</p>';
+}
+const pointColours=['#586175','#3746b5','#117d82','#a37439','#80599d'];
+function plot(results){
+  const points=results.map((r,index)=>({...r,index})).filter(r=>r.served!==null&&r.contribution!==null);
+  if(!points.length)return '<p class="plot-empty">No comparable points. Set positive future demand and review strategy feasibility.</p>';
+  const low=Math.min(0,...points.map(r=>r.contribution)),high=Math.max(0,...points.map(r=>r.contribution));
+  const span=high-low||1,lo=low===0?0:low-span*.08,hi=high===0&&low<0?0:high+span*.08;
+  const x=v=>84+v*5.28,y=v=>186-(v-lo)/(hi-lo)*169;
+  const moneyAxis=v=>new Intl.NumberFormat('en-GB',{notation:'compact',maximumFractionDigits:1}).format(v);
+  const xGrid=[0,25,50,75,100].map(v=>'<path d="M'+x(v)+' 17V186" stroke="#e6e9ef"/><text x="'+x(v)+'" y="205" text-anchor="middle">'+v+'%</text>').join('');
+  const yTicks=Array.from({length:5},(_,i)=>lo+i*(hi-lo)/4).filter(v=>Math.abs(v)>span*.04);
+  const yGrid=[0,...yTicks].map(v=>'<path d="M84 '+y(v)+'H612" stroke="'+(v===0?'#808a9e':'#e6e9ef')+'" '+(v===0?'stroke-dasharray="4 4"':'')+'/><text x="77" y="'+(y(v)+4)+'" text-anchor="end">'+moneyAxis(v)+'</text>').join('');
+  const groups=new Map();
+  for(const point of points){
+    const key=point.served+'|'+point.contribution;
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(point);
+  }
+  const dots=[...groups.values()].map(group=>{
+    const p=group[0],indices=group.map(r=>r.index).join('-');
+    const title=group.map(r=>r.name+' · '+pct(r.served)+' · '+money(r.contribution)).join('; ');
+    const centre='<circle r="'+(group.length>1?9:5.5)+'" fill="'+pointColours[p.index]+'" stroke="white" stroke-width="1.5"/>';
+    const rings=group.slice(1).map((r,i)=>'<circle r="'+(12+3*i)+'" fill="none" stroke="'+pointColours[r.index]+'" stroke-width="2"/>').join('');
+    return '<g transform="translate('+x(p.served)+' '+y(p.contribution)+')" tabindex="0" role="button" aria-label="'+escapeHTML(title)+'" data-point="'+indices+'"><title>'+escapeHTML(title)+'</title>'+centre+rings+(group.length>1?'<text y="4" text-anchor="middle" fill="white">'+group.length+'</text>':'')+'</g>';
+  }).join('');
+  const legend=points.map(r=>'<button type="button" data-point="'+r.index+'"><i style="background:'+pointColours[r.index]+'"></i>'+escapeHTML(r.name)+'</button>').join('');
+  return '<div class="plot"><svg viewBox="0 0 636 235" role="group" aria-label="Trade-off chart. X axis potential demand served. Y axis net contribution in CNY."><g font-size="11" fill="#566077">'+xGrid+yGrid+
+    '<text x="344" y="226" text-anchor="middle">Potential demand served (%)</text><text x="84" y="11">Contribution (CNY)</text></g>'+dots+'</svg></div>'+
+    '<div class="legend chart-key">'+legend+'</div><p class="point-detail" id="point-readout" aria-live="polite">Select or hover over a point to inspect its scenario.</p>';
+}
+const supplyInputNames=[['production','Planned production (units)'],['cost','Unit cost (CNY)'],['fixed','Fixed cost (CNY)'],['moq','MOQ (units)'],['reach','Channel reach (%)']];
+function strategyInputs(i){
+  const inputs=i===0?numeric('financial.exitCost','Incremental discontinuation cost (CNY)'):'<div class="fields">'+supplyInputNames.map(([key,label])=>
+    numeric('strategies.'+(i-1)+'.'+key,i===2&&key==='production'?'Pilot capacity (units)':i===2&&key==='fixed'?'Fixed pilot cost (CNY)':label)).join('')+'</div>';
+  return '<details class="fold"><summary>'+strategyNames[i]+'</summary>'+inputs+'</details>';
+}
+function strategiesPage(){
+  const presets='<div class="segmented" aria-label="Future demand presets">'+[40,90,120].map(n=>button('preset-'+n,n+' units','','aria-pressed="'+(n===state.financial.demand)+'"')).join('')+'</div>';
+  const left=sheet('Scenario Settings',presets+'<div class="fields">'+numeric('financial.demand','Assumed future demand')+numeric('financial.price','Selling price (CNY)')+
+    numeric('financial.residual','Recovery / unsold unit (CNY)')+numeric('financial.conversion','Pre-order conversion (%)')+'</div>'+
+    [0,1,2].map(strategyInputs).join('')+'<label class="check"><input type="checkbox" id="additional" '+(state.additional?'checked':'')+'> Additional strategies</label>'+
+    '<div id="advanced-strategies">'+(state.additional?[3,4].map(strategyInputs).join(''):'')+'</div>');
+  const right=sheet('Strategy Comparison','<div id="strategy-results"></div><p class="matrix-foot">Modelled incremental contribution, not total business profit.</p><details class="fold"><summary>Financial breakdown</summary><div id="financial-details"></div></details>')+
+    sheet('Trade-off Analysis','<div id="tradeoff"></div>')+sheet('Pre-order Feasibility','<div id="pilot"></div>')+
+    '<section class="sheet"><details><summary><strong>Stakeholder considerations</strong></summary><div id="strategy-impact" class="rule"></div></details></section>';
+  return head(2,button('reset-module','Reset module'))+'<div class="split strategy-grid"><div>'+left+'</div><div class="stack">'+right+'</div></div>';
+}
+
+const limits=[
+  'Actual underlying demand remains unknown. Demand and supply figures are scenario inputs.',
+  'Forecast validation depends on representative reference data. Error differences alone do not establish discrimination.',
+  'Potential demand served covers modelled units, while consumer welfare requires separate evidence.',
+  'Unsold inventory measures inventory exposure. Environmental effects require separate evidence.',
+  'Contribution excludes broader effects such as opportunity cost, returns, taxes, shared overheads, long-term value and existing inventory liabilities.'
+];
+function evidenceLimitations(s){
+  return '<p><strong>Inputs:</strong> '+(same(s.censored,defaults.censored)?'Illustrative demand and supply.':'User-entered demand and supply assumptions.')+
+    ' Forecast source type: '+sourceTypes[s.forecast.type]+'.</p>'+
+    (s.forecast.source.trim()?userText(s.forecast.source):'')+
+    '<p><strong>Consumer evidence:</strong> '+impactChoices.evidence[s.impact.evidence]+'.</p>'+list(limits);
+}
+function relevantAction(choice){return [1,2,0,-1][choice]??-1;}
+function actionMismatch(s){
+  const mapped=relevantAction(s.decision.choice);
+  return mapped>=0&&s.impact.action>=0&&mapped!==s.impact.action;
+}
+function decisionPage(){
+  const left=sheet('Review Summary','<h3>Demand Diagnostics</h3><div style="margin-top:6px">'+demandSummary(state)+'</div>'+
+    '<div class="rule"><h3>Stakeholder Assessment</h3>'+impactSummary(state,{notes:true,short:true})+'</div>'+
+    '<div class="rule"><h3>Strategy Comparison</h3>'+note('Assumed future demand: '+num(state.financial.demand)+' units')+strategyTable(activeModels(state))+'</div>'+
+    '<details class="fold"><summary>Evidence limitations</summary>'+evidenceLimitations(state)+'</details>');
+  const right=sheet('Management Decision &amp; Action Plan','<div id="decision-status" aria-live="polite"></div>'+
+    select('decision.choice','Management decision',decisions,true)+
+    '<div id="adapt-field" '+(state.decision.choice===1?'':'hidden')+'>'+textField('decision.adapt','Supply option',{placeholder:'E.g. Pre-order pilot or an alternative plan',max:100,stacked:true})+'</div>'+
+    '<div id="decision-mismatch" style="margin-top:8px"></div>'+
+    textField('decision.rationale','Decision rationale',{multiline:true,placeholder:'Record the evidence, trade-offs and reasons supporting your decision.',stacked:true})+
+    textField('decision.followup','Follow-up actions',{multiline:true,placeholder:'Record actions and evaluation criteria',stacked:true})+'<p class="small muted" id="follow-guide" aria-live="polite"></p>'+
+    '<div class="fields">'+textField('decision.owner','Responsible owner',{placeholder:'Name or role',max:100})+
+    boxLabel('Review date','<input type="date" data-date value="'+escapeHTML(state.decision.date)+'"><span class="error" aria-live="polite"></span>')+'</div>'+
+    '<div class="buttons rule">'+button('save-draft','Save draft')+button('record','Record decision','primary','id="record-action"')+'</div>'+
+    '<p class="small muted" id="record-hint"></p>');
+  return head(3,button('reset-module','Reset draft'))+'<div class="split decision-grid"><div>'+left+'</div><div>'+right+'</div></div>';
+}
+function snapshot(id,name,decision,basis,version,at){
+  const saved=clone(basis);
+  return {id,name,decision:clone(decision),basis:saved,version,at,model:modelVersion,
+    results:{demand:demandModel(saved.censored),forecast:fan(saved),impact:assess(saved.impact),strategies:activeModels(saved)}};
+}
+const recordKey=r=>r.id+'/'+r.version;
+let selectedRecord='',recordTab='Summary';
+function selectedSnapshot(){
+  return state.history.find(r=>recordKey(r)===selectedRecord)??latest(state)??state.history.at(-1);
+}
+function outstanding(r){
+  const other=actionMismatch({...r.basis,decision:r.decision})?['The assessed action differs from the recorded management decision. Recheck which impacts apply.']:[];
+  return [...r.results.impact.gaps,...r.results.impact.concerns,...other,limits[0],limits[4]];
+}
+function decisionStrategy(r){
+  if(r.decision.choice===0)return r.results.strategies[1];
+  if(r.decision.choice===2)return r.results.strategies[0];
+  if(r.decision.choice===1){
+    const name=r.decision.adapt.toLowerCase().trim().replaceAll('–','-');
+    return r.results.strategies.find(x=>x.name.toLowerCase()===name);
+  }
+}
+function recordSummary(r){
+  const d=r.decision,selected=decisionStrategy(r);
+  return '<div class="split"><div class="record-copy"><h2>'+choiceText(d.choice)+'</h2>'+
+    (d.choice===1&&d.adapt.trim()?'<h3>Supply option</h3>'+userText(d.adapt):'')+
+    '<h3>Decision rationale</h3>'+userText(d.rationale)+'<h3>Follow-up actions</h3>'+userText(d.followup)+'</div>'+
+    '<div><dl class="metadata"><div><dt>Analysis name</dt><dd>'+escapeHTML(r.name||'Untitled analysis')+'</dd></div><div><dt>Responsible owner</dt><dd>'+escapeHTML(d.owner)+'</dd></div><div><dt>Review date</dt><dd>'+d.date+'</dd></div><div><dt>Record status</dt><dd>Recorded snapshot</dd></div></dl>'+
+    (selected?'<div class="rule"><h3>'+escapeHTML(selected.name)+'</h3><div class="review-line">'+labelValue('Net contribution',money(selected.contribution))+labelValue('Demand served',pct(selected.served))+labelValue('Unsold units',dash(selected.unsold))+labelValue('Feasibility',selected.status)+'</div></div>':'')+'</div></div>'+
+    '<div class="rule"><h3>Outstanding considerations</h3>'+list(outstanding(r))+'</div>';
+}
+function recordAnalysis(r){
+  const s=r.basis, d=r.results.demand,f=r.results.forecast,i=s.impact;
+  const forecast=table(['Segment','Reference demand','Forecast','WAPE','Bias'],f.segments.map((row,k)=>[
+    escapeHTML(s.forecast.rows[k].name.trim()||'Segment '+(k+1)),num(row.reference),num(row.forecast),pct(row.wape),pct(row.bias)
+  ]),'',[1,2,3,4]);
+  const settings=table(['Strategy','Plan / cap.','Unit cost','Fixed / exit cost','MOQ','Reach'],r.results.strategies.map(row=>[
+    escapeHTML(row.name),num(row.settings.production),money(row.settings.cost),money(row.settings.fixed),row.name===strategyNames[0]?'N/A':num(row.settings.moq),pct(row.settings.reach)
+  ]),'',[1,2,3,4,5]);
+  return '<section class="record-copy"><h2>Demand Diagnostics</h2><p>Assumed demand '+num(s.censored.demand)+' units · Available supply '+num(s.censored.supply)+' units</p>'+
+    '<div class="review-line">'+labelValue('Simulated sales',num(d.sales))+labelValue('Hypothetical unmet units',num(d.unmet))+labelValue('Coverage',pct(d.capture))+
+    labelValue('Overall forecast WAPE',pct(f.aggregate))+labelValue('Segment gap',f.gap===null?'N/A':num(f.gap)+' pp')+'</div>'+
+    '<details class="fold" open><summary>Forecast inputs and segment errors</summary><p>'+sourceTypes[s.forecast.type]+'</p>'+userText(s.forecast.source,'No source note supplied.')+forecast+'</details>'+
+    '<div class="rule"><h2>Stakeholder Assessment</h2><p>'+impactChoices.needs[i.needs]+' · '+impactChoices.alternatives[i.alternatives]+' · '+impactChoices.affordability[i.affordability]+'</p>'+
+    '<p><strong>Potential financial effect:</strong> '+(impactText[i.action]?.[0]??'Not assessed.')+'</p><p><strong>Potential environmental effect:</strong> '+(impactText[i.action]?.[1]??'Not assessed.')+'</p>'+
+    impactSummary(s,{notes:true})+'</div>'+
+    '<div class="rule"><h2>Strategy Comparison</h2><p>Assumed future demand '+num(s.financial.demand)+' units</p>'+strategyTable(r.results.strategies)+
+    '<details class="fold"><summary>Recorded strategy configuration and financial inputs</summary><p>Price '+money(s.financial.price)+' / unit · Recovery '+money(s.financial.residual)+' / unsold unit · Pre-order conversion '+pct(s.financial.conversion)+'</p>'+settings+strategyFinancialDetails(r.results.strategies)+pilotResults(s,r.results.strategies)+'</details></div></section>';
+}
+function historyChanges(row,prior){
+  if(!prior)return 'Initial record';
+  const changes=[];
+  if(row.basis.financial.demand!==prior.basis.financial.demand)changes.push('Future demand: '+num(prior.basis.financial.demand)+' → '+num(row.basis.financial.demand)+' units');
+  if(!same(row.basis.strategies,prior.basis.strategies)||row.basis.additional!==prior.basis.additional||row.basis.financial.exitCost!==prior.basis.financial.exitCost)changes.push('Strategy configuration changed');
+  if(row.basis.financial.price!==prior.basis.financial.price||row.basis.financial.residual!==prior.basis.financial.residual||row.basis.financial.conversion!==prior.basis.financial.conversion)changes.push('Financial assumptions changed');
+  if(!same(row.basis.impact,prior.basis.impact))changes.push('Stakeholder assessment updated');
+  if(!same(row.basis.censored,prior.basis.censored)||!same(row.basis.forecast,prior.basis.forecast))changes.push('Demand or forecast inputs changed');
+  if(row.decision.choice!==prior.decision.choice)changes.push('Management decision changed');
+  else if(!same(row.decision,prior.decision))changes.push('Decision or accountability notes edited');
+  return changes.join(' · ')||'Re-recorded on the same analysis basis';
+}
+function historyTable(){
+  const rows=[...state.history].reverse().map(r=>{
+    const prior=state.history.find(x=>x.id===r.id&&x.version===r.version-1);
+    return [escapeHTML(r.name||'Untitled analysis')+' · v'+r.version,timestamp(r.at),choiceText(r.decision.choice),
+      historyChanges(r,prior),button('version:'+recordKey(r),'View version','text')];
+  });
+  return table(['Analysis / version','Recorded','Management decision','Change from prior version',''],rows)+note('Local records support traceability. They do not form a tamper-proof audit log.');
+}
+const reportCSS='body{margin:0;color:#172033;background:#f6f7f9;font:14px/1.42 system-ui,sans-serif}article.report{box-sizing:border-box;max-width:900px;margin:20px auto;background:white;padding:23px;overflow-wrap:anywhere}h1,h2,h3,p{margin:0 0 6px}h1{font-size:26px;line-height:1.2}h2{font-size:17px}h3{font-size:14px}.meta,.small,small{font-size:11px;color:#566176}.split,.review-line{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px}.long{white-space:pre-wrap}.rule{border-top:1px solid #dfe3e9;padding-top:8px;margin-top:8px}.data{width:100%;border-collapse:collapse;font-size:12px}.data th,.data td{text-align:left;padding:5px;border-bottom:1px solid #e2e5eb}.data thead{background:#f6f7f9}dd{margin:0 0 5px}.legend{display:none}.badge{font-weight:650}.table-wrap{overflow:auto}ul{margin:5px 0;padding-left:20px}footer{border-top:1px solid #dfe3e9;margin-top:12px;padding-top:8px}.stacked{break-inside:avoid}';
+const printCSS='@page{size:A4;margin:13mm 15mm}@media print{body{background:white;color:#172033;font-size:10.2pt}article.report{margin:0;max-width:none;padding:0!important}.report h1{font-size:21pt}.report h2{font-size:13pt}.report h3{font-size:11pt}.report h2,.report h3{break-after:avoid-page}.report .metadata,.report .data tr{break-inside:avoid-page}.report .table-wrap{overflow:visible}.report .split{display:block}.report footer{font-size:9pt}}';
+const declaration='Scenario-based analysis · Context-specific validation required. Local record of a managerial decision. Independent validation and formal approval are separate.';
+function reportBody(r,full){
+  const active=latest(state),historical=active?.id!==r.id||active?.version!==r.version;
+  const context=historical?'Historical snapshot':statusOf(state)==='Review required'?'Recorded snapshot · Live workspace review required':statusOf(state)==='Draft'?'Recorded snapshot · Live workspace has draft changes':'Recorded snapshot';
+  return '<article class="report"><h1>'+(full?'Full Decision Record':'Decision Summary')+'</h1><p class="meta"><strong>Record ID:</strong> '+escapeHTML(r.id)+' · <strong>Version:</strong> '+r.version+
+    ' · <strong>Model:</strong> '+r.model+'</p><p class="meta"><strong>Recorded:</strong> '+timestamp(r.at)+' · '+context+'</p>'+recordSummary(r)+
+    (full?'<div class="rule">'+recordAnalysis(r)+'<div class="rule"><h2>Model limitations</h2>'+list(limits)+'<p>Local records are not a tamper-proof audit log.</p></div></div>':'')+
+    '<footer class="small">'+declaration+'</footer></article>';
+}
+function reportHTML(r){
+  return '<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Full Decision Record</title><style>'+reportCSS+printCSS+'</style></head><body>'+reportBody(r,true)+'</body></html>';
+}
+function recordsPage(){
+  const r=selectedSnapshot(),live=statusOf(state);
+  if(!r)return head(4)+'<section class="sheet empty"><h2>No decision recorded</h2><p>Record a management decision in Decision Review to create your first decision record.</p>'+
+    '<p>'+decisionPill('Draft')+'</p>'+button('page-3','Open Decision Review','primary')+'</section>';
+  const options=[...state.history].reverse().map(row=>'<option value="'+recordKey(row)+'" '+(row===r?'selected':'')+'>'+escapeHTML(row.name||'Untitled analysis')+' · v'+row.version+' · '+row.id.slice(0,11)+'</option>').join('');
+  const selectors='<div class="records-head"><div><p class="small wrap">Record ID '+escapeHTML(r.id)+' · v'+r.version+' · '+timestamp(r.at)+'</p>'+
+    '<p>'+decisionPill('Recorded')+' <span class="small">Live workspace: '+live+'</span></p></div>'+
+    '<div class="buttons">'+boxLabel('Record version','<select id="record-version">'+options+'</select>')+
+    button('export-pdf','Print / Save PDF')+button('export-html','Export full HTML','primary')+'</div></div>';
+  const tabs='<div class="tabs" role="tablist" aria-label="Record sections">'+['Summary','Analysis','History'].map(t=>'<button class="tab" role="tab" id="tab-'+t+'" aria-selected="'+(t===recordTab)+'" aria-controls="record-panel" tabindex="'+(t===recordTab?'0':'-1')+'" data-act="tab-'+t+'">'+t+'</button>').join('')+'</div>';
+  const body=recordTab==='History'?historyTable():recordTab==='Analysis'?recordAnalysis(r):recordSummary(r);
+  return head(4)+selectors+(live==='Review required'?warn('Decision review required. The current workspace differs from the most recent record for this analysis.'):'')+tabs+
+    '<section class="sheet" id="record-panel" role="tabpanel" aria-labelledby="tab-'+recordTab+'">'+body+'</section>'+
+    '<div class="print-only" id="decision-print">'+reportBody(r,false)+'</div><style>'+printCSS+'@media print{body:has(#decision-print) .rail,body:has(#decision-print) .top,body:has(#decision-print) #view>*:not(#decision-print),body:has(#decision-print) #notice,body:has(#decision-print) #storage-note,body:has(#decision-print) .skip{display:none!important}body:has(#decision-print) .shell{margin:0!important}body:has(#decision-print) main{padding:0!important}.print-only#decision-print{display:block}}</style>';
+}
+
+const docSections=[['assumptions','Model assumptions'],['calculations','Calculation methods'],['theory','Theoretical foundations'],['limitations','Model limitations']];
+function methodology(){
+  const initialStrategies=strategyModel(defaults);
+  const source='Model documentation for SMO201 Corporate Social Responsibility. Module mappings follow the supplied brief and course concepts.';
+  const assumptions='<p>This tool provides a structured approach to managerial decision-making rather than a universally applicable quantitative model. Numerical inputs and assumptions must be adapted to and validated against specific business contexts.</p>'+
+    '<p>Assumed demand and available supply start at 90 and 40 units for the current diagnostic. Future demand is a separate 90-unit assumption for the next period. Copying the diagnosed assumption is a deliberate, one-time action.</p>'+
+    '<p>Historical reference demand should represent the population, segment and period being validated. The illustrative pairs are 900 reference / 855 forecast and 100 / 65. User-provided records are unverified within this workspace. Supply-constrained sales may understate demand.</p>'+
+    '<p>Defaults include 500 CNY/unit selling price, 100 CNY/unsold unit net residual recovery, 67% pre-order conversion and 0 CNY incremental discontinuation cost. Reach is the portion of total assumed demand available to a strategy. MOQ and capacity are production constraints. No starting stock is modelled.</p>'+
+    table(['Strategy','Plan / capacity','Unit cost','Fixed / exit cost','MOQ','Channel reach'],initialStrategies.map((r,i)=>[r.name,num(r.settings.production),money(r.settings.cost),money(r.settings.fixed),i===0?'N/A':num(r.settings.moq),pct(r.settings.reach)]),'',[1,2,3,4,5]);
+  const calculations='<h3>Demand diagnostics</h3><p>Simulated sales = min(assumed demand, available supply). Hypothetical unmet demand = max(0, assumed demand − available supply). Coverage = sales ÷ assumed demand × 100, or N/A at zero demand. With 90 and 40 units, sales are 40, unmet units are 50 and coverage is 44.4%.</p>'+
+    '<h3>Forecast performance</h3><p>Overall WAPE = sum of absolute segment errors ÷ sum of reference demand × 100. Segment WAPE = absolute forecast error ÷ segment reference × 100. Forecast bias = (forecast − reference) ÷ reference × 100. Error gap = absolute difference between segment WAPEs, in percentage points. Zero denominators give N/A. The error gap is N/A if either segment WAPE is undefined. Absolute errors still enter the overall numerator when a segment has zero reference.</p>'+
+    '<h3>Strategy simulator</h3><p>Reachable demand = floor(future demand × channel reach). For a feasible standard plan, sales = min(planned production, reachable demand). If the plan is below MOQ, its calculated values are N/A.</p>'+
+    '<p>Estimated pre-orders = floor(reachable demand × conversion). Both orders and capacity must reach MOQ to launch. Pilot production = min(orders, capacity) when feasible, otherwise production and sales are zero and fixed pilot cost remains. Accepted orders are assumed fulfilled and sold.</p>'+
+    '<p>Unsold units = production − sales. Revenue = sales × price. Residual recovery = unsold units × net residual recovery per unit. Production cost = production × unit cost. Net contribution = revenue + residual recovery − production cost − fixed incremental cost. Financial components are rounded to cents. For discontinuation, new production and sales are zero and contribution = −incremental discontinuation cost.</p>'+
+    '<p>Demand served = sales ÷ total assumed future demand × 100, or N/A with zero future demand. Potential unserved demand (recorded in the calculation snapshot) = future demand − simulated sales. At 40 future units under default assumptions, 26 estimated pre-orders fall below MOQ 50 and retain 1,500 CNY fixed cost.</p>';
+  const theories='<p>'+source+'</p>'+table(['Module','Course foundation'],[
+    ['Demand Diagnostics','AI Ethics, evidence quality and critical judgement'],['Stakeholder Impact','Stakeholder Theory, Triple Bottom Line and dual materiality perspectives'],
+    ['Strategy Simulator','Strategic CSR and commercial-social trade-offs'],['Decision Review','Business Ethics, Corporate Governance and Human Oversight'],
+    ['Decision Record','Accountability and decision traceability']])+'<p>Double materiality informs consideration of business consequences and impacts on others. A formal ESRS assessment requires separate procedures and evidence.</p>';
+  const boundaries=list(limits)+'<p>Use context-specific parameters, independent evidence and human judgement. Local records support traceability and can be changed outside the application.</p>'+
+    '<p><strong>Make overlooked needs visible, not ethical decisions automatic.</strong></p>';
+  return head(5)+'<section class="sheet docs"><nav class="docnav" aria-label="Documentation contents">'+docSections.map(([id,title])=>'<a href="#'+id+'">'+title+'</a>').join('')+'</nav>'+
+    '<div class="docbody">'+[assumptions,calculations,theories,boundaries].map((html,i)=>'<section id="'+docSections[i][0]+'"><h2>'+docSections[i][1]+'</h2>'+html+'</section>').join('')+'</div></section>';
+}
+let page=0;
+const renderers=[demandPage,impactPage,strategiesPage,decisionPage,recordsPage,methodology];
+const slot=(id,html)=>{if($(id))$(id).innerHTML=html;};
+const announce=text=>{$('notice').textContent=text;};
+function refresh(){
+  const illustrative=state.forecast.type===0||same(state.censored,defaults.censored)||same(state.financial,defaults.financial)||state.strategies.slice(0,state.additional?4:2).some((r,i)=>same(r,defaults.strategies[i]));
+  $('input-status').textContent=illustrative?'Illustrative inputs':'User-entered scenario inputs';
+  if(page===0){
+    slot('demand-chart',demandChart(state));slot('forecast-chart',forecastChart(state));
+    const f=fan(state);
+    f.segments.forEach((r,i)=>slot('bias-'+i,pct(r.bias)));
+    ['demand','supply'].forEach(k=>{
+      const slider=document.querySelector('[data-slider="'+k+'"]');
+      if(!slider)return;
+      const value=state.censored[k],max=Math.max(150,value,Number(slider.max));
+      slider.max=max;slider.value=value;slider.setAttribute('aria-valuetext',num(value)+' units');
+    });
+    document.querySelector('[data-select="forecast.type"]').value=state.forecast.type;
+  }
+  if(page===1){
+    slot('impact-consequences',['Financial Impact','Environmental Impact'].map((n,i)=>'<div><h3>'+n+'</h3><p>'+(impactText[state.impact.action]?.[i]??'Select an action to see potential consequences.')+'</p></div>').join(''));
+    slot('impact-summary',impactSummary(state));
+    const select=document.querySelector('[data-select="impact.affordability"]');
+    select.value=state.impact.affordability;
+    [1,2].forEach(i=>{select.options[i].disabled=state.impact.alternatives===3;});
+  }
+  if(page===2){
+    const results=activeModels(state);
+    slot('strategy-results',strategyTable(results));slot('financial-details',strategyFinancialDetails(results));
+    slot('tradeoff',plot(results));slot('pilot',pilotResults(state,results));
+    slot('strategy-impact',note(state.impact.action<0?'No action has been selected for assessment.':'This assessment applies to '+actionName(state.impact.action)+'. Reassess before applying it to a different action.')+impactSummary(state,{notes:true}));
+    [40,90,120].forEach(n=>document.querySelector('[data-act="preset-'+n+'"]').setAttribute('aria-pressed',n===state.financial.demand));
+  }
+  if(page===3){
+    const status=statusOf(state),d=state.decision;
+    slot('decision-status','<p style="margin-bottom:8px">'+decisionPill(status)+'</p>'+
+      (status==='Review required'?warn('<strong>Decision review required</strong><br>The underlying assumptions or stakeholder assessment have changed since this decision was recorded.'):'')+
+      (status==='Draft'&&latest(state)?note('Draft changes are separate from the last recorded version.'):''));
+    $('adapt-field').hidden=d.choice!==1;
+    slot('decision-mismatch',actionMismatch(state)?warn('The selected decision differs from '+actionNames[state.impact.action]+', the action previously assessed. Review which impacts still apply.'):'');
+    $('follow-guide').textContent=guidance[d.choice]??'';
+    $('record-action').disabled=!complete(d);
+    $('record-hint').textContent=complete(d)?'Recording saves a new version and its analysis basis.':'Complete all five decision fields to record a version.';
+  }
+}
+function render(next=page,scroll=false){
+  page=next;
+  document.querySelectorAll('.rail [data-act]').forEach(el=>{
+    if(el.dataset.act==='page-'+page)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');
+  });
+  $('analysis-name').value=state.name;$('storage-note').textContent=storageNote;
+  slot('view',renderers[page]());refresh();
+  if(scroll){announce('');$('view').focus({preventScroll:true});scrollTo(0,0);}
+}
+function changed(){save();refresh();}
+function inputNumber(el){
+  const path=el.dataset.number,rule=ruleOf(path),error=el.parentElement.querySelector('.error'),n=el.valueAsNumber;
+  if(!validNumber(n,rule)){
+    el.setAttribute('aria-invalid','true');error.textContent='Enter '+(rule[2]===1?'a whole number':'a number with up to two decimal places')+' from '+num(rule[0])+' to '+num(rule[1])+'. Last valid value retained.';return;
+  }
+  el.removeAttribute('aria-invalid');error.textContent='';set(state,path,n);
+  if(path.startsWith('forecast.')&&state.forecast.type===0)state.forecast.type=2;
+  changed();
+}
+$('analysis-name').addEventListener('input',e=>{state.name=e.target.value;changed();});
+$('view').addEventListener('input',e=>{
+  const el=e.target;
+  if(el.dataset.number){inputNumber(el);return;}
+  if(el.dataset.slider){
+    const input=document.querySelector('[data-number="censored.'+el.dataset.slider+'"]');
+    input.value=el.value;inputNumber(input);return;
+  }
+  if(el.dataset.text){
+    set(state,el.dataset.text,el.value);
+    if(el.dataset.text.startsWith('forecast.rows.')&&state.forecast.type===0)state.forecast.type=2;
+    changed();
+  }
+  if(el.hasAttribute('data-date')){
+    const value=el.value;
+    state.decision.date=validDate(value)?value:'';
+    el.nextElementSibling.textContent=(value&&!validDate(value)||el.validity.badInput)?'Enter a valid review date.':'';
+    changed();
+  }
+});
+$('view').addEventListener('change',e=>{
+  const el=e.target;
+  if(el.dataset.select){
+    const path=el.dataset.select;set(state,path,Number(el.value));
+    if(path==='impact.alternatives'&&state.impact.alternatives===3&&[1,2].includes(state.impact.affordability))state.impact.affordability=3;
+    changed();
+  }else if(el.id==='additional'){
+    state.additional=el.checked;slot('advanced-strategies',state.additional?[3,4].map(strategyInputs).join(''):'');changed();
+  }else if(el.id==='record-version'){
+    selectedRecord=el.value;render();$('record-version').focus({preventScroll:true});
+  }
+});
+function download(value,type,name){
+  const url=URL.createObjectURL(new Blob([value],{type}));
+  const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function pointReadout(el){
+  const ids=el.dataset.point.split('-').map(Number),results=activeModels(state);
+  $('point-readout').textContent=ids.map(i=>results[i].name+' · '+pct(results[i].served)+' served · '+money(results[i].contribution)).join('  |  ');
+}
+$('view').addEventListener('mouseover',e=>{const el=e.target.closest('[data-point]');if(el)pointReadout(el);});
+$('view').addEventListener('focusin',e=>{const el=e.target.closest('[data-point]');if(el)pointReadout(el);});
+$('view').addEventListener('keydown',e=>{
+  if(e.target.closest('[data-point]')&&['Enter',' '].includes(e.key)){e.preventDefault();pointReadout(e.target.closest('[data-point]'));}
+  const tabs=['Summary','Analysis','History'],index=tabs.indexOf(e.target.dataset.act?.slice(4));
+  if(index<0||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();
+  recordTab=tabs[e.key==='Home'?0:e.key==='End'?2:(index+(e.key==='ArrowRight'?1:2))%3];
+  render();$('tab-'+recordTab).focus();
+});
+$('import-file').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';
+  if(!file)return;
+  try{
+    if(file.size>12*1024*1024)throw Error('Workspace backup exceeds 12 MB.');
+    let raw;
+    try{raw=JSON.parse(await file.text());}catch{throw Error('Invalid JSON.');}
+    const incoming=validate(raw);
+    if(!confirm('Replace the current workspace with this V3 backup?'))return;
+    if(state.history.length&&!confirm('This replaces the current local decision history. Continue?'))return;
+    state=incoming;selectedRecord='';save();render(0,true);announce('Workspace imported.');
+  }catch(err){announce('Import failed. '+err.message);}
+});
+document.addEventListener('click',e=>{
+  const point=e.target.closest('[data-point]');
+  if(point){pointReadout(point);return;}
+  const action=e.target.closest('[data-act]')?.dataset.act;
+  if(!action)return;
+  if(action.startsWith('page-')){if(Number(action.slice(5))===4&&page!==4)recordTab='Summary';render(Number(action.slice(5)),true);return;}
+  if(action.startsWith('preset-')){
+    state.financial.demand=Number(action.slice(7));const input=document.querySelector('[data-number="financial.demand"]');
+    input.value=state.financial.demand;inputNumber(input);return;
+  }
+  if(action.startsWith('tab-')){recordTab=action.slice(4);render();$('tab-'+recordTab).focus();return;}
+  if(action.startsWith('version:')){selectedRecord=action.slice(8);recordTab='Summary';render(4,true);return;}
+  $('tools').open=false;
+  if(action==='copy-demand'){
+    state.financial.demand=state.censored.demand;changed();announce('Copied '+num(state.censored.demand)+' units to Strategy Simulator as a future demand assumption.');return;
+  }
+  if(action==='save-draft'){save();announce(storageNote?'Draft kept for this session.':'Draft saved locally.');return;}
+  if(action==='record'){
+    if(!complete(state.decision))return;
+    const version=(latest(state)?.version??0)+1;
+    const record=snapshot(state.id,state.name,state.decision,basisOf(state),version,new Date().toISOString());
+    state.history.push(record);selectedRecord=recordKey(record);recordTab='Summary';save();render(4,true);announce('Decision recorded as version '+version+'.');return;
+  }
+  if(action==='export-html'){
+    const r=selectedSnapshot();if(r)download(reportHTML(r),'text/html;charset=utf-8','Decision_Record_'+r.id+'_v'+r.version+'.html');return;
+  }
+  if(action==='export-pdf'){window.print();return;}
+  if(action==='export-json'){download(JSON.stringify(state,null,2),'application/json','Responsible_Assortment_V3_Workspace.json');return;}
+  if(action==='import-json'){$('import-file').click();return;}
+  if(action==='reset-analysis'){
+    if(!confirm('Reset the current analysis and draft? Recorded versions will remain available.'))return;
+    state={...initial(),history:state.history};selectedRecord='';save();render(0,true);announce('Current analysis reset. Decision history was retained.');return;
+  }
+  if(action==='clear-history'){
+    if(!state.history.length){announce('There is no decision history to clear.');return;}
+    if(!confirm('Clear all locally recorded decision versions?')||!confirm('Confirm permanent removal of the decision history from this workspace.'))return;
+    state.history=[];selectedRecord='';save();render();announce('Decision history cleared. Current inputs and draft retained.');return;
+  }
+  if(action==='reset-module'){
+    if(!confirm('Reset the current module inputs? Recorded versions will remain available.'))return;
+    const fresh=modelInputs(),groups=[['censored','forecast'],['impact'],['financial','strategies','additional']];
+    if(page===3)state.decision=decisionFields();
+    else groups[page].forEach(k=>{state[k]=fresh[k];});
+    save();render();announce('Module reset.');
+  }
+});
+const icons=['M3 13h2l2-6 3 9 3-12 2 9h3','M10 3a3 3 0 1 0 0 6a3 3 0 1 0 0-6M4 17v-2a6 6 0 0 1 12 0v2','M4 16V9h3v7m2 0V5h3v11m2 0V8h3v8','M4 10l4 4 8-9','M5 3h10v14H5zM8 7h4m-4 3h4m-4 3h4','M3 5h5l2 2 2-2h5v10h-5l-2 2-2-2H3zM10 7v10'];
+function navMarkup(i){return '<button type="button" data-act="page-'+i+'"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="'+icons[i]+'" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'+pageNames[i]+'</button>';}
+slot('nav',pageNames.slice(0,5).map((_,i)=>navMarkup(i)).join(''));slot('doc-nav',navMarkup(5));
+render();
+</script></body></html>
